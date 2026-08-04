@@ -826,3 +826,54 @@ a {
 .diploma-card:hover .diploma-img {
     transform: scale(1.03); /* Leve efecto zoom elegante al pasar el cursor */
 }
+
+/* Estilos para el contenedor desplegable de diplomas */
+.diplomas-details {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Botón disparador */
+.diplomas-summary-btn {
+    cursor: pointer;
+    list-style: none; /* Oculta la flecha nativa en Chrome/Safari */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 auto;
+    user-select: none;
+}
+
+.diplomas-summary-btn::-webkit-details-marker {
+    display: none; /* Oculta la flecha nativa en otros navegadores webkit */
+}
+
+/* Icono de flecha animado */
+.diplomas-summary-btn .toggle-icon {
+    transition: transform 0.3s ease;
+}
+
+.diplomas-details[open] .diplomas-summary-btn .toggle-icon {
+    transform: rotate(180deg);
+}
+
+/* Contenido desplegado */
+.diplomas-content {
+    margin-top: 32px;
+    width: 100%;
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
