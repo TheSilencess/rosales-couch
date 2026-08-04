@@ -1,18 +1,19 @@
 /**
- * DAVID ROSALES COACH - LANDING PAGE INTERACTIVIDAD
- * Vanilla JavaScript (ES6+)
+ * DAVID ROSALES COACH - LANDING PAGE ENGINE
+ * Vanilla JavaScript (Interacciones, Animaciones & CRO Engine)
  */
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    /* ==========================================================================
-       1. NAVBAR INTERACTIVA (SCROLL EFFECT & MOBILITY)
-       ========================================================================== */
+    /* ------------------------------------------------------------------------ */
+    /* 1. NAVBAR DYNÁMICA & MENU MOBILE                                         */
+    /* ------------------------------------------------------------------------ */
     const navbar = document.getElementById('navbar');
-    const navToggle = document.getElementById('navToggle');
+    const menuToggle = document.getElementById('menuToggle');
     const navMenu = document.getElementById('navMenu');
     const navLinks = document.querySelectorAll('.nav-link');
 
+    // Cambiar el fondo del navbar con Scroll
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
             navbar.classList.add('scrolled');
@@ -21,131 +22,117 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    if (navToggle) {
-        navToggle.addEventListener('click', () => {
-            navMenu.classList.toggle('active');
-            const icon = navToggle.querySelector('i');
-            if (navMenu.classList.contains('active')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
-            } else {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
-            }
-        });
-    }
+    // Menú hamburguesa para móvil
+    menuToggle.addEventListener('click', () => {
+        navMenu.classList.toggle('active');
+        const icon = menuToggle.querySelector('i');
+        if (navMenu.classList.contains('active')) {
+            icon.classList.remove('fa-bars');
+            icon.classList.add('fa-xmark');
+        } else {
+            icon.classList.remove('fa-xmark');
+            icon.classList.add('fa-bars');
+        }
+    });
 
+    // Cerrar menú al hacer clic en un enlace
     navLinks.forEach(link => {
         link.addEventListener('click', () => {
             navMenu.classList.remove('active');
-            if (navToggle) {
-                const icon = navToggle.querySelector('i');
+            const icon = menuToggle.querySelector('i');
+            if(icon) {
                 icon.classList.remove('fa-xmark');
                 icon.classList.add('fa-bars');
             }
         });
     });
 
-    /* ==========================================================================
-       2. SCROLL REVEAL (INTERSECTION OBSERVER)
-       ========================================================================== */
-    const revealElements = document.querySelectorAll('.reveal, .reveal-up, .reveal-left, .reveal-right, .reveal-scale');
+    /* ------------------------------------------------------------------------ */
+    /* 2. SCROLL REVEAL ANIMATIONS (Intersection Observer)                       */
+    /* ------------------------------------------------------------------------ */
+    const revealElements = document.querySelectorAll('.reveal-fade, .reveal-slide-left, .reveal-slide-right, .reveal-card');
 
     const revealObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('active');
-                observer.unobserve(entry.target);
+                observer.unobserve(entry.target); // Animar una sola vez
             }
         });
     }, {
         threshold: 0.15,
-        rootMargin: "0px 0px -50px 0px"
+        rootMargin: '0px 0px -50px 0px'
     });
 
     revealElements.forEach(el => revealObserver.observe(el));
 
-    /* ==========================================================================
-       3. CONTADOR DE ESTADÍSTICAS ANIMADO
-       ========================================================================== */
-    const counters = document.querySelectorAll('.counter');
-    let counted = false;
+    /* ------------------------------------------------------------------------ */
+    /* 3. CONTADORES ANIMADOS                                                   */
+    /* ------------------------------------------------------------------------ */
+    const counters = document.querySelectorAll('.stat-number');
+    let animatedCounters = false;
 
-    const statsSection = document.querySelector('.stats-bar');
+    const animateCounters = () => {
+        counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const speed = 200; 
+            const updateCount = () => {
+                const count = +counter.innerText;
+                const inc = target / speed;
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + inc);
+                    setTimeout(updateCount, 20);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+            updateCount();
+        });
+    };
 
-    if (statsSection) {
+    // Trigger de contadores al llegar a la sección Hero
+    const heroStats = document.querySelector('.hero-stats');
+    if (heroStats) {
         const statsObserver = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting && !counted) {
-                counters.forEach(counter => {
-                    const target = +counter.getAttribute('data-target');
-                    const duration = 2000; // 2 segundos
-                    const step = target / (duration / 16);
-
-                    let current = 0;
-                    const updateCounter = () => {
-                        current += step;
-                        if (current < target) {
-                            counter.innerText = Math.ceil(current);
-                            requestAnimationFrame(updateCounter);
-                        } else {
-                            counter.innerText = target;
-                        }
-                    };
-                    updateCounter();
-                });
-                counted = true;
+            if (entries[0].isIntersecting && !animatedCounters) {
+                animateCounters();
+                animatedCounters = true;
             }
         }, { threshold: 0.5 });
-
-        statsObserver.observe(statsSection);
+        statsObserver.observe(heroStats);
     }
 
-    /* ==========================================================================
-       4. TESTIMONIAL SLIDER AUTOMÁTICO (CENTRADOCENTRADO)
-       ========================================================================== */
-    const slider = document.getElementById('testimonialSlider');
-    const prevBtn = document.getElementById('prevSlide');
-    const nextBtn = document.getElementById('nextSlide');
+    /* ------------------------------------------------------------------------ */
+    /* 4. SLIDER AUTOMÁTICO DE TESTIMONIOS                                      */
+    /* ------------------------------------------------------------------------ */
+    const track = document.getElementById('testimonialTrack');
     const dotsContainer = document.getElementById('sliderDots');
-
-    if (slider) {
-        const slides = slider.querySelectorAll('.testimonial-card');
+    
+    if (track) {
+        const slides = Array.from(track.children);
         let currentIndex = 0;
         let slideInterval;
 
-        // Generar dots
-        if (dotsContainer) {
-            dotsContainer.innerHTML = ''; // Limpiar dots previos si existieran
-            slides.forEach((_, index) => {
-                const dot = document.createElement('div');
-                dot.classList.add('dot');
-                if (index === 0) dot.classList.add('active');
-                dot.addEventListener('click', () => goToSlide(index));
-                dotsContainer.appendChild(dot);
-            });
-        }
+        // Crear puntos indicadores
+        slides.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => goToSlide(index));
+            dotsContainer.appendChild(dot);
+        });
 
-        const updateDots = () => {
-            if (!dotsContainer) return;
-            const dots = dotsContainer.querySelectorAll('.dot');
-            dots.forEach((dot, index) => {
-                dot.classList.toggle('active', index === currentIndex);
-            });
+        const dots = Array.from(dotsContainer.children);
+
+        const updateDots = (index) => {
+            dots.forEach(dot => dot.classList.remove('active'));
+            dots[index].classList.add('active');
         };
 
         const goToSlide = (index) => {
             currentIndex = index;
-            
-            const targetSlide = slides[currentIndex];
-            const containerWidth = slider.parentElement.offsetWidth;
-            const slideOffsetLeft = targetSlide.offsetLeft;
-            const slideWidth = targetSlide.offsetWidth;
-
-            // Calcula la distancia necesaria para posicionar el centro de la tarjeta activa en el centro del viewport
-            const offset = slideOffsetLeft - (containerWidth / 2) + (slideWidth / 2);
-            slider.style.transform = `translateX(-${offset}px)`;
-
-            updateDots();
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            updateDots(currentIndex);
         };
 
         const nextSlide = () => {
@@ -153,86 +140,86 @@ document.addEventListener('DOMContentLoaded', () => {
             goToSlide(currentIndex);
         };
 
-        const prevSlide = () => {
-            currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-            goToSlide(currentIndex);
-        };
-
-        if (nextBtn) {
-            nextBtn.addEventListener('click', () => {
-                nextSlide();
-                resetTimer();
-            });
-        }
-
-        if (prevBtn) {
-            prevBtn.addEventListener('click', () => {
-                prevSlide();
-                resetTimer();
-            });
-        }
-
-        const startTimer = () => {
+        const startAutoPlay = () => {
             slideInterval = setInterval(nextSlide, 5000);
         };
 
-        const resetTimer = () => {
+        const stopAutoPlay = () => {
             clearInterval(slideInterval);
-            startTimer();
         };
 
-        // Recalcular posición si cambia el tamaño de la ventana
-        window.addEventListener('resize', () => goToSlide(currentIndex));
+        startAutoPlay();
 
-        // Inicializar centrado de la primera diapositiva
-        setTimeout(() => goToSlide(0), 50);
-        startTimer();
+        // Pausar slider al pasar el ratón por encima
+        track.addEventListener('mouseenter', stopAutoPlay);
+        track.addEventListener('mouseleave', startAutoPlay);
     }
 
-    /* ==========================================================================
-       5. FAQ ACORDEÓN
-       ========================================================================== */
-    const faqItems = document.querySelectorAll('.faq-item');
+    /* ------------------------------------------------------------------------ */
+    /* 5. ACCORDION (PREGUNTAS FRECUENTES)                                      */
+    /* ------------------------------------------------------------------------ */
+    const accordionHeaders = document.querySelectorAll('.accordion-header');
 
-    faqItems.forEach(item => {
-        const question = item.querySelector('.faq-question');
-        if (question) {
-            question.addEventListener('click', () => {
-                const isActive = item.classList.contains('active');
-                
-                // Cerrar todos
-                faqItems.forEach(otherItem => otherItem.classList.remove('active'));
+    accordionHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+            const currentItem = header.parentElement;
+            const isOpen = currentItem.classList.contains('active');
 
-                // Abrir actual si no estaba activo
-                if (!isActive) {
-                    item.classList.add('active');
-                }
+            // Cerrar todos los demás items
+            document.querySelectorAll('.accordion-item').forEach(item => {
+                item.classList.remove('active');
             });
-        }
-    });
 
-    /* ==========================================================================
-       6. RIPPLE EFFECT EN BOTONES
-       ========================================================================== */
-    const rippleButtons = document.querySelectorAll('.ripple-btn');
-
-    rippleButtons.forEach(button => {
-        button.addEventListener('click', function (e) {
-            const rect = e.target.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-
-            const ripple = document.createElement('span');
-            ripple.classList.add('ripple');
-            ripple.style.left = `${x}px`;
-            ripple.style.top = `${y}px`;
-
-            this.appendChild(ripple);
-
-            setTimeout(() => {
-                ripple.remove();
-            }, 600);
+            // Si no estaba abierto, abrirlo
+            if (!isOpen) {
+                currentItem.classList.add('active');
+            }
         });
     });
 
+    /* ------------------------------------------------------------------------ */
+    /* 6. MANEJO DE FORMULARIO DE CONTACTO (REDIRECCIÓN A WHATSAPP)            */
+    /* ------------------------------------------------------------------------ */
+    const contactForm = document.getElementById('contactForm');
+    
+    if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const nombre = document.getElementById('nombre').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const mensaje = document.getElementById('mensaje').value.trim();
+
+            if (nombre && email && mensaje) {
+                // Redirección directa hacia el WhatsApp oficial
+                const waMessage = `Hola%20David,%20mi%20nombre%20es%20${encodeURIComponent(nombre)}.%0A%0A*Correo:*%20${encodeURIComponent(email)}%0A*Tel%C3%A9fono:*%20${encodeURIComponent(telefono)}%0A*Mensaje:*%20${encodeURIComponent(mensaje)}`;
+                const waUrl = `https://wa.me/50242129423?text=${waMessage}`;
+
+                window.open(waUrl, '_blank');
+                contactForm.reset();
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------------------ */
+    /* 7. EFECTO RIPPLE EN BOTONES                                              */
+    /* ------------------------------------------------------------------------ */
+    const rippleButtons = document.querySelectorAll('.ripple');
+
+    rippleButtons.forEach(button => {
+        button.addEventListener('click', function (e) {
+            const x = e.clientX - e.target.offsetLeft;
+            const y = e.clientY - e.target.offsetTop;
+
+            const ripples = document.createElement('span');
+            ripples.style.left = x + 'px';
+            ripples.style.top = y + 'px';
+            this.appendChild(ripples);
+
+            setTimeout(() => {
+                ripples.remove();
+            }, 1000);
+        });
+    });
 });
